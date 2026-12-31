@@ -359,13 +359,13 @@ try{const d=JSON.parse(localStorage.getItem('plink')||'null');if(d&&Array.isArra
 const CRI=['Serpiente','Cerbero','Araña','Medusa','Hombre lobo','Dragón','Minotauro','Kraken'];
 // o: ojos [x,y,tamaño,inclinación]; c: color; r: pupila redonda; a: contraluz; f: fuego; m: cuánto ondula
 const BES=[null,
- {n:'cerbero',o:[[0.4438,0.1472,0.023,-0.35],[0.5703,0.1555,0.023,0.35],[0.1134,0.4033,0.021,-0.35],[0.2167,0.3902,0.021,0.3],[0.7786,0.3338,0.021,-0.25],[0.8754,0.3512,0.021,0.4]],c:[1,.36,.08],r:0,a:.62,f:1,m:.0045},
- {n:'arana',o:[[.4943,.2899,.012,0],[.5395,.2902,.012,0],[.455,.2855,.008,0],[.5745,.2864,.008,0],[.4851,.2654,.006,0],[.5427,.2658,.006,0],[.4373,.2725,.006,0],[.5841,.2737,.006,0]],c:[.75,.85,1],r:1,a:.34,f:0,m:.0035},
- {n:'medusa',o:[[.4195,.3473,.026,-.30],[.5503,.3466,.026,.30]],c:[.55,1,.45],r:0,a:.60,f:0,m:.0085},
- {n:'lobo',o:[[.4029,.2249,.019,-.35],[.5184,.2315,.019,.35]],c:[1,.80,.30],r:1,a:.60,f:0,m:.0040},
- {n:'dragon',o:[[.2902,.2597,.020,-.35],[.462,.2641,.026,.40]],c:[1,.62,.16],r:0,a:.60,f:.55,m:.0050},
- {n:'toro',o:[[.4182,.2826,.020,-.30],[.6094,.2772,.020,.30]],c:[1,.20,.10],r:1,a:.58,f:.6,m:.0038},
- {n:'kraken',o:[[.3779,.2593,.036,-.30],[.6221,.2593,.036,.30]],c:[1,.82,.35],r:2,a:.62,f:0,m:.0095}];
+ {n:'cerbero',o:[[0.4438,0.1472,0.023,-0.35],[0.5703,0.1555,0.023,0.35],[0.1134,0.4033,0.021,-0.35],[0.2167,0.3902,0.021,0.3],[0.7786,0.3338,0.021,-0.25],[0.8754,0.3512,0.021,0.4]],c:[1,.30,.05],r:3,a:0.10,f:1,m:.0045},
+ {n:'arana',o:[[.4943,.2899,.012,0],[.5395,.2902,.012,0],[.455,.2855,.008,0],[.5745,.2864,.008,0],[.4851,.2654,.006,0],[.5427,.2658,.006,0],[.4373,.2725,.006,0],[.5841,.2737,.006,0]],c:[.75,.85,1],r:1,a:0.13,f:0,m:.0035},
+ {n:'medusa',o:[[.4195,.3473,.026,-.30],[.5503,.3466,.026,.30]],c:[.55,1,.45],r:0,a:0.17,f:0,m:.0085},
+ {n:'lobo',o:[[.4029,.2249,.019,-.35],[.5184,.2315,.019,.35]],c:[1,.80,.30],r:1,a:0.14,f:0,m:.0040},
+ {n:'dragon',o:[[.2902,.2597,.020,-.35],[.462,.2641,.026,.40]],c:[1,.62,.16],r:0,a:0.13,f:.55,m:.0050},
+ {n:'toro',o:[[.4182,.2826,.020,-.30],[.6094,.2772,.020,.30]],c:[1,.20,.10],r:1,a:0.15,f:.6,m:.0038},
+ {n:'kraken',o:[[.3779,.2593,.036,-.30],[.6221,.2593,.036,.30]],c:[1,.82,.35],r:2,a:0.17,f:0,m:.0095}];
 const FS_C=`precision highp float;varying vec2 v;uniform vec2 uR,uS;uniform vec3 uL,uC;uniform float uK,uT,uO,uF,uB,uW,uA;uniform vec4 uP;uniform vec3 uG[14];uniform vec4 uE[8];uniform sampler2D a,b;
 float h2(vec2 q){q=fract(q*vec2(.1031,.1030));q+=dot(q,q.yx+33.33);return fract((q.x+q.y)*q.x*97.);}float ru(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 q){float s=0.,w=.5;for(int i=0;i<5;i++){s+=w*ru(q);q=mat2(1.6,1.2,-1.2,1.6)*q+3.7;w*=.5;}return s;}float fc(vec2 q){return .55*ru(q)+.29*ru(q*2.1+4.)+.16*ru(q*4.3+9.);}
@@ -384,25 +384,27 @@ void main(){float ar=uR.y/uR.x,t=uT;vec2 u=v,q=vec2(u.x,u.y*ar);vec3 c;float su=
  c=mix(f,s,D);c*=1.-.7*D*(1.-D);
  float oj=ojo(q-oc-vec2(-.085,0.),-1.,.040,.34,uO,vec2(0.))+ojo(q-oc-vec2(.085,0.),1.,.040,.34,uO,vec2(0.));c+=vec3(.42,1.,.50)*oj*uO*smoothstep(.25,.7,D)*1.15;
 #else
- // la bestia: respira, cada parte se mece a su ritmo y se va apartando con cada pago
- float z=mix(1.05,.86,uK)*(1.+.007*sin(t*1.15))+su*.12;vec2 p=vec2(u.x-.5,(q.y-mix(.075,-.055,uK)*ar*.5+su*1.25)/1.607-.10);p=vec2(p.x/z+.5,p.y/z+.10);
- vec2 on=vec2(ru(p*3.1+vec2(t*.21,3.)),ru(p*3.1+vec2(8.,-t*.19)))-.5;p+=on*uP.x*2.*vec2(1.,.62);p.y+=.0016*sin(t*1.15);
+ // la bestia no se enseña: humo vivo, sus ojos y un contorno que aparece y se pierde
+ vec2 ce=vec2(.5,.56*ar),r=q-ce;float d=length(r*vec2(1.,.92)),th=atan(r.y,r.x);vec2 w=vec2(fc(q*2.3+vec2(t*.10,-t*.07)),fc(q*2.3+vec2(5.2,t*.09)));float n=fb(q*2.6+w*1.9+vec2(0.,t*.10));
+ float z=mix(1.,.90,uK)*(1.+.008*sin(t*1.1));vec2 p=vec2(u.x-.5,(q.y-mix(.10,.0,uK)*ar*.5)/1.607-.10);p=vec2(p.x/z+.5,p.y/z+.10);
+ vec2 on=vec2(ru(p*3.1+vec2(t*.21,3.)),ru(p*3.1+vec2(8.,-t*.19)))-.5;p+=on*uP.x*2.*vec2(1.,.62);p.y+=.0018*sin(t*1.1);
+ float ce2=0.;for(int i=0;i<8;i++){vec4 E=uE[i];if(E.z<=0.)continue;vec2 e=(p-E.xy)*vec2(1.,1.607);ce2=max(ce2,exp(-dot(e,e)*52.));}
+ float ga=pow(.5+.5*sin(th*5.+w.x*5.+sin(t*.35)*.8),5.)*(.30+.14*sin(t*.8+th*2.));float D=d-mix(.10,.68,uK)-su*1.1+(n-.5)*.85+ga*.42+.62*ce2*vi-tl*.16;D=smoothstep(-.10,.34,D);
+ float ee=.02,ny=fc(q*3.4+w*2.+vec2(0.,ee))-fc(q*3.4+w*2.-vec2(0.,ee)),nx=fc(q*3.4+w*2.+vec2(ee,0.))-fc(q*3.4+w*2.-vec2(ee,0.));float li=clamp(.5+(-nx*2.2-ny*3.2)*3.,0.,1.);vec3 s=vec3(.003,.0035,.0045)+(vec3(.030,.034,.040)+uC*.014)*li*li*n*1.5;s+=(vec3(.10,.11,.12)+uC*.05)*tl*(.10+.55*li*n);
+ c=mix(f,s,D);c*=1.-.7*D*(1.-D);
  vec4 B=vec4(0.);vec3 K=vec3(0.),Z=vec3(0.);if(p.x>.002&&p.x<.998&&p.y>.002&&p.y<.998){Z=texture2D(b,vec2(p.x/3.,p.y)).rgb;K=texture2D(b,vec2((p.x+1.)/3.,p.y)).rgb;B.a=texture2D(b,vec2((p.x+2.)/3.,p.y)).g;}
- float hu=fb(q*2.4+vec2(t*.05,t*.11));float am=uP.y*(.72+.56*ru(vec2(t*.7,p.x*2.+5.)))*mix(1.,.72,uK);
+ float ve=smoothstep(.40,.74,fb(p*vec2(3.4,4.4)+w*1.4+vec2(t*.07,-t*.10)));float ab=smoothstep(.62,.34,p.y);
  vec3 fl=vec3(0.),oj=vec3(0.);float lu=0.;
  for(int i=0;i<8;i++){vec4 E=uE[i];if(E.z<=0.)continue;float id=floor(float(i)*.5);vec2 e=(p-E.xy)*vec2(1.,1.607)/E.z;float dd=dot(e,e);
   // el fuego prende por ratos, cada cabeza a su tiempo
   float en=smoothstep(.30,.72,sin(t*.47+id*2.3)*sin(t*.83+id*1.1+.8))*uP.z;en=max(en,uW*step(.01,uP.z));en*=uO*vi;
-  if(dd<70.){float ro=uP.w;vec2 m=e;m.y+=m.x*E.w;float ht=.62*uO*(1.-min(m.x*m.x,1.));float ln=smoothstep(.16,-.06,abs(m.y)-ht)*step(abs(m.x),1.);float ir=ro<.5?1.-.94*smoothstep(.20,.07,abs(m.x)):ro<1.5?smoothstep(.62,.50,length(m))*(1.-.94*smoothstep(.24,.15,length(m)))+.06:1.-.94*smoothstep(.16,.07,abs(m.y));
+  if(dd<70.){float ro=uP.w;vec2 m=e;m.y+=m.x*E.w;float ht=.62*uO*(1.-min(m.x*m.x,1.));float ln=smoothstep(.16,-.06,abs(m.y)-ht)*step(abs(m.x),1.);float ir=ro<.5?1.-.94*smoothstep(.20,.07,abs(m.x)):ro<1.5?smoothstep(.62,.50,length(m))*(1.-.94*smoothstep(.24,.15,length(m)))+.06:ro<2.5?1.-.94*smoothstep(.16,.07,abs(m.y)):.55+.75*exp(-dot(m,m)*5.);if(ro>2.5)ln*=smoothstep(-.24,-.12,m.y);
    oj+=uC*(ln*ir*(1.05+.7*en)+.17*uO*exp(-dd*.42)*(1.+2.2*en));}
   if(en>.01){vec2 k=vec2(e.x,-e.y);float s=mod(float(i),2.)<.5?-1.:1.;float hh=k.y+.55;if(hh>-.6&&hh<8.6&&abs(k.x)<6.5){float su2=clamp(hh/8.6,0.,1.);k.x-=s*hh*.20+(ru(vec2(k.x*.42+float(i)*7.,hh*.42-t*2.7))-.5)*hh*.62;float n1=ru(vec2(k.x*.95+float(i)*3.,hh*.62-t*4.1)),n2=ru(vec2(k.x*2.1,hh*1.35-t*6.3));float an=mix(1.25,.42,su2)*(.55+.6*en);float fu=smoothstep(.0,.75,(1.-abs(k.x)/an)+(n1*.7+n2*.3-.5)*1.7-pow(su2,1.25)*(2.3-1.1*en)+.10)*smoothstep(-.6,.25,hh)*en;
     fl+=mix(vec3(1.,.16,.02),mix(vec3(1.,.50,.08),vec3(1.,.90,.55),smoothstep(.45,.95,fu)),smoothstep(.05,.50,fu))*fu*1.3;}
    lu+=en*exp(-dd*.012);}}
- vec3 be=K*am+Z*vec3(1.06,1.,.92)*tl*1.75+(K*.9+Z*.55)*uC*lu*(.75+.35*ru(vec2(t*9.,2.)));
- float bo=B.a*uA*vi;c=f*(1.-bo*.93);c+=be*uA*vi;
- // bruma de donde sale
- float ni=smoothstep(.62,.10,abs(p.x-.5))*hu;c=mix(c,vec3(.010,.011,.014)+uC*.012,clamp((hu-.38)*1.7,0.,1.)*vi*uA*(1.-uB)*.55*(1.-tl*.8)*smoothstep(1.02,.55,p.y));
- c+=(oj*smoothstep(.15,.6,B.a)+fl)*uA*vi;
+ vec3 be=K*uP.y*(.10+.90*ve)*ab+(K*.55+Z*.10)*tl*(.25+.75*ve)*.50*mix(.35,1.,ab)+K*uC*lu*.42*(.7+.4*ru(vec2(t*9.,2.)));
+ c=mix(c,vec3(.002),B.a*ab*.55*vi*uA*D);c+=be*uA*vi*smoothstep(.10,.75,D);c+=(oj+fl)*uA*vi;
 #endif
  c*=1.-.45*smoothstep(.45,.95,length((u-.5)*vec2(.9,1.)));gl_FragColor=vec4(max(c,0.)+(h2(gl_FragCoord.xy)-.5)/200.,1.);}`;
 const criat=i=>'#define CR '+(i?1:0)+'\n'+FS_C;
