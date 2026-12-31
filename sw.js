@@ -1,4 +1,4 @@
-const C='plink-15',A=['./','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png','obj/bici.jpg','obj/cadena.jpg','obj/cajas.jpg','obj/disco.jpg','obj/juntas.jpg','obj/laptop.jpg','obj/llanta.jpg','obj/telefono.jpg'];
+const C='plink-16',A=['./','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png','obj/bici.jpg','obj/cadena.jpg','obj/cajas.jpg','obj/disco.jpg','obj/juntas.jpg','obj/laptop.jpg','obj/llanta.jpg','obj/telefono.jpg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('plink-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // Abre al instante con lo guardado y se actualiza por detrás para la próxima vez
