@@ -1,5 +1,5 @@
-const C='plink-21',A=['./','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png','obj/bici.jpg','obj/cadena.jpg','obj/cajas.jpg','obj/disco.jpg','obj/juntas.jpg','obj/laptop.jpg','obj/llanta.jpg','obj/telefono.jpg'];
-const BE=['bes/arana.jpg','bes/cerbero.jpg','bes/dragon.jpg','bes/kraken.jpg','bes/lobo.jpg','bes/medusa.jpg','bes/toro.jpg'];
+const C='plink-23',A=['./','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png','obj/bici.jpg','obj/cadena.jpg','obj/cajas.jpg','obj/disco.jpg','obj/juntas.jpg','obj/laptop.jpg','obj/llanta.jpg','obj/telefono.jpg'];
+const BE=['bes/arana.jpg','bes/cerbero.jpg','bes/dragon.jpg','bes/kraken.jpg','bes/lobo.jpg','bes/medusa.jpg','bes/serpiente.jpg','bes/toro.jpg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('plink-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()).then(()=>{caches.open(C).then(c=>Promise.all(BE.map(x=>c.add(x).catch(()=>{}))))})));
 // Abre al instante con lo guardado y se actualiza por detrás para la próxima vez
