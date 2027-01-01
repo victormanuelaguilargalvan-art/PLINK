@@ -173,7 +173,7 @@ input,select{background:var(--card)}.act .sec,#rapido .sec{background:var(--soft
 <dialog id="aj" aria-labelledby="ajt"><div class="cab"><h2 id="ajt">A tu gusto</h2><button class="sec" id="ajx">Listo</button></div><h3>Acabado</h3><div id="acab"></div>
 <h3>Ya es tuyo</h3><div id="pzs"></div><p id="pzv" style="margin:0;color:var(--mute);font-size:16px"></p>
 <h3>Vidrio</h3><div class="desl"><label for="tin">Transparencia</label><input type="range" id="tin" min="0" max="100"><div><span>Más claro</span><span>Más teñido</span></div></div>
-<h3>Detalles</h3><div class="grp"><button class="fi" id="son" role="switch">Sonido al pagar<span></span></button><button class="fi" id="vid" role="switch">Líquido en movimiento<span></span></button><button class="fi" id="mov_" role="switch">Se inclina con tu cel<span></span></button><button class="fi" id="cad" role="switch">Sombra en cada pago<span></span></button></div><p class="nota">Apagada, la sombra solo sale cuando terminas de pagar algo.</p>
+<h3>Detalles</h3><div class="grp"><button class="fi" id="son" role="switch">Sonido al pagar<span></span></button><button class="fi" id="vid" role="switch">Líquido en movimiento<span></span></button><button class="fi" id="mov_" role="switch">Líquido y luz siguen a tu cel<span></span></button><button class="fi" id="cad" role="switch">Sombra en cada pago<span></span></button></div><p class="nota">Apagada, la sombra solo sale cuando terminas de pagar algo.</p>
 <div class="grp"><button class="fi" id="bk">Copiar respaldo<span></span></button><button class="fi" id="rs">Restaurar respaldo<span></span></button></div>
 <div id="rsd" hidden><label>Pega aquí tu respaldo<textarea id="rst" autocomplete="off"></textarea></label><button class="pri" id="rsok" style="width:100%;margin-top:10px">Restaurar</button></div></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo" hidden>Deshacer</button></div>
@@ -362,26 +362,15 @@ try{const d=JSON.parse(localStorage.getItem('plink')||'null');if(d&&Array.isArra
 // alumbrada / a contraluz / silueta. Los ojos, el fuego y el movimiento van en vivo —————
 const CRI=['Basilisco','Cerbero','Araña','Medusa','Hombre lobo','Dragón','Minotauro','Kraken'];
 // o: ojos [x,y,tamaño,inclinación]; c: color; r: pupila redonda; a: contraluz; f: fuego; m: cuánto ondula
-const BES=[{n:'serpiente',o:[[.404,.2775,.030,-.34],[.6615,.2665,.030,.34]],c:[.42,1,.50],r:0,a:.34,f:0,m:.0030,k:3},
- {n:'cerbero',o:[[.4351,.1663,.022,-.35],[.5621,.1704,.022,.35],[.1420,.4103,.020,-.35],[.2581,.3991,.020,.30],[.7352,.3415,.020,-.30],[.8461,.3546,.020,.38]],c:[1,.30,.05],r:3,a:0.10,f:1,m:.0045},
- {n:'arana',o:[[.4943,.2899,.017,0],[.5395,.2902,.017,0],[.455,.2855,.008,0],[.5745,.2864,.008,0],[.4851,.2654,.006,0],[.5427,.2658,.006,0],[.4373,.2725,.006,0],[.5841,.2737,.006,0]],c:[.75,.85,1],r:1,a:0.13,f:0,m:.0035,k:2,s:[[.242,.069,.017,0],[.231,.242,.017,0],[.109,.449,.017,0],[.637,.111,.017,0],[.843,.501,.017,0],[.823,.309,.017,0],[.283,.354,.017,0],[.749,.394,.017,0],[.117,.528,.017,0],[.698,.056,.017,0],[.076,.085,.017,0],[.446,.528,.017,0],[.246,.469,.017,0],[.058,.383,.017,0],[.693,.468,.017,0],[.544,.069,.017,0],[.927,.167,.017,0],[.825,.41,.017,0],[.709,.153,.017,0],[.772,.184,.017,0],[.762,.501,.017,0],[.884,.087,.017,0],[.518,.512,.017,0],[.435,.164,.017,0]]},
- {n:'medusa',o:[[.4195,.3473,.026,-.30],[.5503,.3466,.026,.30]],c:[.55,1,.45],r:0,a:0.15,f:0,m:.0020,h:1,k:5},
- {n:'lobo',o:[[.4029,.2249,.019,-.35],[.5184,.2315,.019,.35]],c:[1,.80,.30],r:1,a:0.14,f:0,m:.0040,k:4},
- {n:'dragon',o:[[.2902,.2597,.020,-.35],[.462,.2641,.026,.40]],c:[1,.62,.16],r:0,a:0.13,f:0,m:.0050,b:[.3396,.3834]},
- {n:'toro',o:[[.4182,.2826,.020,-.30],[.6094,.2772,.020,.30]],c:[1,.20,.10],r:1,a:0.15,f:.6,m:.0038},
- {n:'kraken',o:[[.3779,.2593,.036,-.30],[.6221,.2593,.036,.30]],c:[1,.82,.35],r:2,a:0.17,f:0,m:.0095,k:-1}];
-// Articulaciones: [tipo, x, y, radio, fuerza, ritmo, (hocico x, y, radio)]. c: cabeza que voltea, m: mandíbula, r: respira,
-// p: pata, oreja o dedo que se mueve de pronto, t: gira despacio (tentáculo, ala, garra)
-const HUE={
- serpiente:[['c',.53,.27,.36,1.1,.8,.56,.38,.16],['m',.53,.50,.15,1,.5],['r',.10,.42,.22,.8,.55],['r',.90,.20,.22,.8,.5],['t',.93,.50,.20,.5,.4]],
- cerbero:[['c',.50,.18,.21,1,1.1,.49,.22,.09],['c',.20,.43,.19,1,1.3,.19,.45,.08],['c',.79,.37,.19,1,1.2,.79,.39,.08],['m',.49,.30,.09,1.1,1.5],['m',.22,.51,.08,1.1,1.8],['m',.75,.47,.08,1.1,1.65],['r',.52,.56,.26,1.3,1.25],['p',.20,.84,.13,.7,.3]],
- arana:[['c',.51,.31,.18,.7,1.2],['r',.48,.14,.24,1.3,.8],['p',.46,.41,.07,.9,1.6],['p',.56,.42,.07,.9,1.5],['p',.24,.24,.12,1.3,.7],['p',.09,.27,.11,1.3,.6],['p',.74,.24,.12,1.3,.65],['p',.92,.27,.11,1.3,.72],['p',.22,.50,.13,1.2,.55],['p',.84,.52,.13,1.2,.5]],
- medusa:[['c',.485,.33,.34,.8,.55,.487,.38,.13],['m',.485,.45,.09,.5,.4]],
- lobo:[['c',.48,.24,.27,1,1,.41,.30,.11],['m',.42,.37,.09,1.1,.9],['r',.45,.52,.30,1.5,.9],['r',.18,.34,.17,1.1,.9],['p',.415,.11,.07,.8,.8],['p',.62,.13,.08,.8,.7],['t',.87,.36,.17,1,.9],['p',.85,.33,.08,.9,1.1],['t',.12,.66,.20,.6,.6]],
- dragon:[['c',.38,.29,.29,1,.7,.19,.34,.15],['m',.27,.45,.12,1.1,.55],['r',.42,.60,.27,1.4,.6],['r',.82,.34,.20,.9,.6],['t',.07,.42,.20,1,.75],['t',.95,.38,.20,1,.75]],
- toro:[['c',.51,.27,.40,.9,.8,.545,.42,.15],['r',.50,.55,.28,1.6,.95],['r',.14,.40,.18,1.1,.95],['r',.88,.40,.18,1.1,.95],['p',.28,.25,.09,1.1,.9],['p',.73,.25,.09,1.1,.8],['t',.55,.49,.06,1.5,1.2]],
- kraken:[['r',.50,.13,.33,2,.7],['c',.50,.27,.24,.6,.6],['t',.14,.10,.17,1.6,.50],['t',.85,.11,.17,1.6,.43],['t',.12,.46,.20,1.2,.47],['t',.88,.48,.20,1.2,.55],['t',.75,.66,.16,1.6,.6],['t',.60,.80,.18,1.4,.4],['t',.06,.27,.15,.9,.5],['t',.95,.28,.15,.9,.45]]};
-const FS_C=`precision highp float;varying vec2 v;uniform vec2 uR,uS;uniform vec3 uL,uC;uniform float uK,uT,uO,uF,uB,uA;uniform vec4 uP,uH;uniform vec3 uG[14];uniform vec4 uE[8];uniform vec4 uN[24];uniform vec3 uX;uniform float uY;uniform vec4 uJ[10],uM[10];uniform sampler2D a,b;
+const BES=[{n:'serpiente',q:[0.32,1,0.56],o:[[.404,.2775,.030,-.34],[.6615,.2665,.030,.34]],c:[.42,1,.50],r:0,a:0.30,f:0,m:.0030,k:3},
+ {n:'cerbero',q:[1,0.36,0.12],o:[[.4351,.1663,.022,-.35],[.5621,.1704,.022,.35],[.1420,.4103,.020,-.35],[.2581,.3991,.020,.30],[.7352,.3415,.020,-.30],[.8461,.3546,.020,.38]],c:[1,.30,.05],r:3,a:0.36,f:1,m:.0045},
+ {n:'arana',q:[0.62,0.74,1],o:[[.4943,.2899,.017,0],[.5395,.2902,.017,0],[.455,.2855,.008,0],[.5745,.2864,.008,0],[.4851,.2654,.006,0],[.5427,.2658,.006,0],[.4373,.2725,.006,0],[.5841,.2737,.006,0]],c:[.75,.85,1],r:1,a:0.42,f:0,m:.0035,k:2,s:[[.242,.069,.017,0],[.231,.242,.017,0],[.109,.449,.017,0],[.637,.111,.017,0],[.843,.501,.017,0],[.823,.309,.017,0],[.283,.354,.017,0],[.749,.394,.017,0],[.117,.528,.017,0],[.698,.056,.017,0],[.076,.085,.017,0],[.446,.528,.017,0],[.246,.469,.017,0],[.058,.383,.017,0],[.693,.468,.017,0],[.544,.069,.017,0],[.927,.167,.017,0],[.825,.41,.017,0],[.709,.153,.017,0],[.772,.184,.017,0],[.762,.501,.017,0],[.884,.087,.017,0],[.518,.512,.017,0],[.435,.164,.017,0]]},
+ {n:'medusa',q:[0.4,1,0.6],o:[[.4195,.3473,.026,-.30],[.5503,.3466,.026,.30]],c:[.55,1,.45],r:0,a:.13,f:0,m:.0020,h:1,k:5},
+ {n:'lobo',q:[0.6,0.76,1],o:[[.4029,.2249,.019,-.35],[.5184,.2315,.019,.35]],c:[1,.80,.30],r:1,a:0.42,f:0,m:.0040,k:4},
+ {n:'dragon',q:[0.74,0.62,1],o:[[.2902,.2597,.020,-.35],[.462,.2641,.026,.40]],c:[1,.62,.16],r:0,a:0.32,f:0,m:.0050,b:[.3396,.3834]},
+ {n:'toro',q:[1,0.52,0.28],o:[[.4182,.2826,.020,-.30],[.6094,.2772,.020,.30]],c:[1,.20,.10],r:1,a:0.46,f:.6,m:.0038},
+ {n:'kraken',q:[0.28,0.86,0.84],o:[[.3779,.2593,.036,-.30],[.6221,.2593,.036,.30]],c:[1,.82,.35],r:2,a:0.34,f:0,m:.0095,k:-1}];
+const FS_C=`precision highp float;varying vec2 v;uniform vec2 uR,uS;uniform vec3 uL,uC;uniform float uK,uT,uO,uF,uB,uA;uniform vec4 uP,uH;uniform vec3 uG[14];uniform vec4 uE[8];uniform vec4 uN[24];uniform vec3 uX;uniform float uY;uniform vec3 uI,uQ;uniform vec2 uV;uniform sampler2D a,b;
 float h2(vec2 q){q=fract(q*vec2(.1031,.1030));q+=dot(q,q.yx+33.33);return fract((q.x+q.y)*q.x*97.);}float ru(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 q){float s=0.,w=.5;for(int i=0;i<5;i++){s+=w*ru(q);q=mat2(1.6,1.2,-1.2,1.6)*q+3.7;w*=.5;}return s;}float fc(vec2 q){return .55*ru(q)+.29*ru(q*2.1+4.)+.16*ru(q*4.3+9.);}
 vec3 foto(vec2 u){vec2 q=(u-.5)*uS+.5;return texture2D(a,q).rgb;}
@@ -391,35 +380,37 @@ void main(){float ar=uR.y/uR.x,t=uT;vec2 u=v,q=vec2(u.x,u.y*ar);vec3 c;float su=
  vec3 f=foto(u)*uF;float g_=dot(f,vec3(.3,.59,.11));f=mix(vec3(g_)*vec3(.80,.94,1.),f,clamp(uB*1.1+tl,0.,1.));f=f*mix(uB,1.12,su)*(1.-tl*.6)+f*vec3(1.08,1.,.88)*tl*1.12;
  // la bestia no se enseña: humo vivo, sus ojos y un contorno que aparece y se pierde
  vec2 ce=vec2(.5,.56*ar),r=q-ce;float d=length(r*vec2(1.,.92)),th=atan(r.y,r.x);vec2 w=vec2(fc(q*2.3+vec2(t*.10,-t*.07)),fc(q*2.3+vec2(5.2,t*.09)));float n=fb(q*2.6+w*1.9+vec2(0.,t*.10));
- float z=mix(1.,.90,uK)*(1.+.008*sin(t*1.1));vec2 p=vec2(u.x-.5,(q.y-mix(.10,.0,uK)*ar*.5)/1.607-.10);p=vec2(p.x/z+.5,p.y/z+.10);
- vec2 on=vec2(ru(p*3.1+vec2(t*.21,3.)),ru(p*3.1+vec2(8.,-t*.19)))-.5;p+=on*uP.x*2.*vec2(1.,.62);p.y+=.0018*sin(t*1.1);
- if(uY>2.5&&uY<3.5){p=(p-vec2(.53,.25))*.86+vec2(.53,.25);float a_=smoothstep(.95,.10,p.y);p.x+=(.020*sin(t*.55+p.y*2.6)+.006*sin(t*1.3+p.y*7.))*a_;p.y+=.007*sin(t*.8)*a_;
-  // las vueltas del cuerpo se deslizan
-  float cu=smoothstep(.20,.42,length((p-vec2(.53,.30))*vec2(1.,1.607)));p+=cu*vec2(.016*sin(t*.46+p.y*8.),.011*sin(p.x*6.5-t*.85+p.y*3.));}
- if(uY<-.5)p+=smoothstep(.16,.40,length((p-vec2(.5,.22))*vec2(1.,1.607)))*vec2(.012*sin(p.y*15.-t*1.0),.007*sin(p.x*13.+t*.8));
- vec2 pj=p;for(int i=0;i<10;i++){vec4 J=uJ[i];if(J.z<=0.)continue;vec2 g=(pj-J.xy)*vec2(1.,1.607);float l=length(g)/J.z;if(l>=1.)continue;vec4 m=uM[i];p-=(1.-smoothstep(.42,1.,l))*(m.xy+m.z*vec2(-g.y,g.x)+m.w*g)*vec2(1.,.622);}
+ float z=mix(1.,.90,uK);vec2 p=vec2(u.x-.5,(q.y-mix(.10,.0,uK)*ar*.5)/1.607-.10);p=vec2(p.x/z+.5,p.y/z+.10);
+ if(uY>2.5&&uY<3.5){p=(p-vec2(.53,.25))*.86+vec2(.53,.25);}
  float ce2=0.;for(int i=0;i<8;i++){vec4 E=uE[i];if(E.z<=0.)continue;vec2 e=(p-E.xy)*vec2(1.,1.607);ce2=max(ce2,exp(-dot(e,e)*52.));}
  float ga=pow(.5+.5*sin(th*5.+w.x*5.+sin(t*.35)*.8),5.)*(.30+.14*sin(t*.8+th*2.));float D=d-mix(.10,.68,uK)-su*1.1+(n-.5)*.85+ga*.42+.62*ce2*vi-tl*.16;D=smoothstep(-.10,.34,D);
  float ee=.02,ny=fc(q*3.4+w*2.+vec2(0.,ee))-fc(q*3.4+w*2.-vec2(0.,ee)),nx=fc(q*3.4+w*2.+vec2(ee,0.))-fc(q*3.4+w*2.-vec2(ee,0.));float li=clamp(.5+(-nx*2.2-ny*3.2)*3.,0.,1.);vec3 s=vec3(.003,.0035,.0045)+(vec3(.030,.034,.040)+uC*.014)*li*li*n*1.5;s+=(vec3(.10,.11,.12)+uC*.05)*tl*(.10+.55*li*n);
  c=mix(f,s,D);c*=1.-.7*D*(1.-D);
- vec4 B=vec4(0.);vec3 K=vec3(0.),Z=vec3(0.);if(p.x>.002&&p.x<.998&&p.y>.002&&p.y<.998){Z=texture2D(b,vec2(p.x/3.,p.y)).rgb;K=texture2D(b,vec2((p.x+1.)/3.,p.y)).rgb;B.a=texture2D(b,vec2((p.x+2.)/3.,p.y)).g;}
- float ve=smoothstep(.40,.74,fb(p*vec2(3.4,4.4)+w*1.4+vec2(t*.07,-t*.10)));float ab=uY>2.5&&uY<3.5?smoothstep(.95,.45,p.y):smoothstep(.62,.34,p.y);if(uY>2.5&&uY<3.5){vec2 m=(p-vec2(.53,.25))*vec2(1.,1.45);ve=max(ve,.22);K=K*K*1.7*vec3(.60,1.1,.78)*(1.-.62*exp(-dot(m,m)*13.));}
+ float Ba=0.,fz=0.;vec3 K=vec3(0.),Z=vec3(0.);if(p.x>.002&&p.x<.998&&p.y>.002&&p.y<.998){
+  // tres paneles: relieve / contraluz izquierda, derecha y arriba / silueta y frente
+  vec3 N=texture2D(b,vec2(p.x/3.,p.y)).rgb*2.-1.,R=texture2D(b,vec2((p.x+1.)/3.,p.y)).rgb,F=texture2D(b,vec2((p.x+2.)/3.,p.y)).rgb;Ba=F.r;fz=F.g;N=normalize(N+vec3(0.,0.,1e-3));
+  float x=uI.x,y=uI.y;vec3 we=vec3(pow(clamp(.5-.62*x,0.,1.12),1.6),pow(clamp(.5+.62*x,0.,1.12),1.6),clamp(.50+.55*y,.05,1.1))*vec3(1.75,1.75,1.05);
+  // luz rasante que resbala por el relieve según cómo inclinas el teléfono
+  vec3 L=normalize(vec3(x*1.5,.35+.9*y,.30));float nl=max(dot(N,L),0.),sp=pow(max(dot(N,normalize(L+vec3(0.,0.,1.))),0.),16.);
+  K=uQ*(dot(R,we)+(nl*nl*pow(1.-clamp(N.z,0.,1.),.7)*.95+sp*.55)*fz);
+  // el dedo es una lámpara cercana: alumbra las caras que miran hacia ella
+  vec3 D_=vec3(uL.x-u.x,(u.y-uL.y)*ar,.16);float nd=max(dot(N,normalize(D_)),0.);Z=mix(uQ,vec3(1.,.93,.82),.55)*fz*(nd*1.5+pow(nd,14.)*1.3);}
+ float ve=smoothstep(.40,.74,fb(p*vec2(3.4,4.4)+w*1.4+vec2(t*.07,-t*.10)));ve=max(ve,.34);float ab=uY>2.5&&uY<3.5?smoothstep(.95,.45,p.y):smoothstep(.62,.34,p.y);if(uY>2.5&&uY<3.5){vec2 m=(p-vec2(.53,.25))*vec2(1.,1.45);ve=max(ve,.22);K*=min(1.05,K.g*1.25)*(1.-.50*exp(-dot(m,m)*13.));}
  if(uY>4.5){float cr=smoothstep(.20,.36,p.y);K*=.10+.30*cr;Z*=.15+.75*cr;}
  // la luna del hombre lobo: detrás de él, a medias entre nubes
  if(uY>3.5&&uY<4.5){vec2 m=(p-vec2(.775,.128))*vec2(1.,1.607);float l=length(m),di=smoothstep(.0935,.0895,l),ma=smoothstep(.34,.64,fb(m*15.+3.7)),nu=smoothstep(.36,.66,fb(vec2(q.x*2.0-t*.05,q.y*5.5+.3)+w*.5));
-  c+=vec3(.78,.86,1.)*(di*(.50+.50*ma)*(.72+.28*sqrt(max(0.,1.-l*l*114.)))*mix(.56,.10,nu)+.085*exp(-max(l-.09,0.)*13.)*(1.-.45*nu)*(1.-di))*(1.-B.a)*uA*vi;}
+  c+=vec3(.78,.86,1.)*(di*(.50+.50*ma)*(.72+.28*sqrt(max(0.,1.-l*l*114.)))*mix(.56,.10,nu)+.085*exp(-max(l-.09,0.)*13.)*(1.-.45*nu)*(1.-di))*(1.-Ba)*uA*vi;}
  vec3 fl=vec3(0.),oj=vec3(0.);float lu=0.;
  for(int i=0;i<8;i++){vec4 E=uE[i];if(E.z<=0.)continue;float id=floor(float(i)*.5);vec2 e=(p-E.xy)*vec2(1.,1.607)/E.z;float dd=dot(e,e);
   // el fuego solo prende en la cabeza que alumbras con el dedo, y se apaga despacio
   float en=(id<.5?uH.x:id<1.5?uH.y:id<2.5?uH.z:uH.w)*(.88+.12*sin(t*7.+id*2.))*uP.z;en*=uO*vi;
-  if(dd<70.){float ro=uP.w;vec2 m=e;m.y+=m.x*E.w;float ht=.62*uO*(1.-min(m.x*m.x,1.));float ln=smoothstep(.16,-.06,abs(m.y)-ht)*step(abs(m.x),1.);float ir=ro<.5?1.-.94*smoothstep(.20,.07,abs(m.x)):ro<1.5?smoothstep(.62,.50,length(m))*(1.-.94*smoothstep(.24,.15,length(m)))+.06:ro<2.5?1.-.94*smoothstep(.16,.07,abs(m.y)):.55+.75*exp(-dot(m,m)*5.);if(ro>2.5)ln*=smoothstep(-.24,-.12,m.y);
+  if(dd<70.){float ro=uP.w;vec2 m=e;m.y+=m.x*E.w;float ht=.62*uO*(1.-min(m.x*m.x,1.));float ln=smoothstep(.16,-.06,abs(m.y)-ht)*step(abs(m.x),1.);float ir=ro<.5?1.-.94*smoothstep(.20,.07,abs(m.x-uV.x*.30)):ro<1.5?smoothstep(.62,.50,length(m))*(1.-.94*smoothstep(.24,.15,length(m-uV*.16)))+.06:ro<2.5?1.-.94*smoothstep(.16,.07,abs(m.y-uV.y*.14)):.55+.75*exp(-dot(m,m)*5.);if(ro>2.5)ln*=smoothstep(-.24,-.12,m.y);
    oj+=uC*(ln*ir*(1.05+.7*en)+.17*uO*exp(-dd*.42)*(1.+2.2*en));}
   if(en>.01){vec2 k=vec2(e.x,-e.y);float s=mod(float(i),2.)<.5?-1.:1.;float hh=k.y+.55;if(hh>-.6&&hh<8.6&&abs(k.x)<6.5){float su2=clamp(hh/8.6,0.,1.);k.x-=s*hh*.20+(ru(vec2(k.x*.42+float(i)*7.,hh*.42-t*2.7))-.5)*hh*.62;float n1=ru(vec2(k.x*.95+float(i)*3.,hh*.62-t*4.1)),n2=ru(vec2(k.x*2.1,hh*1.35-t*6.3));float an=mix(1.25,.42,su2)*(.55+.6*en);float fu=smoothstep(.0,.75,(1.-abs(k.x)/an)+(n1*.7+n2*.3-.5)*1.7-pow(su2,1.25)*(2.3-1.1*en)+.10)*smoothstep(-.6,.25,hh)*en;
     fl+=mix(vec3(1.,.16,.02),mix(vec3(1.,.50,.08),vec3(1.,.90,.55),smoothstep(.45,.95,fu)),smoothstep(.05,.50,fu))*fu*1.3;}
    lu+=en*exp(-dd*.012);}}
  // la garganta y el aliento del dragón: azul, y tan difuso que apenas pinta el humo
- float za=0.;if(uX.z>.5){float na=smoothstep(1.15,1.8,K.r/(K.b+.02));K=mix(K,K.bgr*vec3(.7,1.,1.5),na);
-  float pu=.42+.58*pow(.5+.5*sin(t*.62),2.);vec2 m=(p-uX.xy)*vec2(1.,1.607);m+=(vec2(ru(p*4.+vec2(0.,t*.5)),ru(p*4.+vec2(5.,t*.45)))-.5)*.13;vec2 di=vec2(-.16,.987);float al=dot(m,di),pe=dot(m,vec2(di.y,-di.x)),an=.060+max(al,0.)*.74;
+ float za=0.;if(uX.z>.5){float pu=.42+.58*pow(.5+.5*sin(t*.62),2.);vec2 m=(p-uX.xy)*vec2(1.,1.607);m+=(vec2(ru(p*4.+vec2(0.,t*.5)),ru(p*4.+vec2(5.,t*.45)))-.5)*.13;vec2 di=vec2(-.16,.987);float al=dot(m,di),pe=dot(m,vec2(di.y,-di.x)),an=.060+max(al,0.)*.74;
   float nu=fb(vec2(pe*5.5,al*4.2-t*.95)+w*1.3);za=smoothstep(-.05,.10,al)*exp(-max(al,0.)*1.75)*exp(-pe*pe/(an*an))*smoothstep(.20,.74,nu)*pu;
   oj+=mix(vec3(.02,.13,.70),vec3(.34,.70,1.),za*za)*za*1.0+vec3(.02,.10,.44)*exp(-dot(m,m)*13.)*pu*.55;}
  // los que acompañan: las crías de la araña
@@ -428,13 +419,13 @@ void main(){float ar=uR.y/uR.x,t=uT;vec2 u=v,q=vec2(u.x,u.y*ar);vec3 c;float su=
   vec2 e=(p-c0)*vec2(1.,1.607);float hu2=0.;if(uL.z>.05){vec2 g=(c0-vec2(uL.x,(uL.y*ar-mix(.10,.0,uK)*ar*.5)/1.607))*vec2(1.,1.607);float gl=length(g)+1e-4;hu2=uL.z*smoothstep(.34,.0,gl);e-=g/gl*hu2*.07;}
   float dd=dot(e,e)/(N.z*N.z);if(dd>22.)continue;float ba=sin(t*(.37+.13*fract(fi*.37))+fi*2.4),pa=smoothstep(-.55,-.30,ba)*step(.05,abs(sin(t*(.5+.1*fract(fi*.7))+fi*3.1)));
   {e/=N.z;float g2=exp(-pow(length(vec2(abs(e.x)-.34,e.y))*6.5,2.))+.45*exp(-pow(length(vec2(abs(e.x)-.72,e.y+.20))*9.,2.));oj+=vec3(.72,.82,1.)*(g2*1.5+.13*exp(-dd*.9))*pa*(1.-hu2)*uO*(.50+.50*fract(fi*.618))*mix(.45,1.,D);}}
- vec3 be=K*uP.y*(.10+.90*ve)*ab+(K*.55+Z*.10)*tl*(.25+.75*ve)*.50*mix(.35,1.,ab)+K*uC*lu*.42*(.7+.4*ru(vec2(t*9.,2.)));
- c=mix(c,vec3(.002),B.a*ab*.55*vi*uA*D);c+=be*uA*vi*smoothstep(.10,.75,D);c+=f*vec3(.10,.45,1.6)*za*1.4*uA*vi;c+=(oj+fl)*uA*vi;
+ vec3 be=K*uP.y*(.10+.90*ve)*ab+(K*.55+Z*.30)*tl*(.25+.75*ve)*.50*mix(.35,1.,ab)+K*uC*lu*.42*(.7+.4*ru(vec2(t*9.,2.)));
+ c=mix(c,vec3(.002),Ba*ab*.55*vi*uA*D);c+=be*uA*vi*smoothstep(.10,.75,D);c+=f*vec3(.10,.45,1.6)*za*1.4*uA*vi;c+=(oj+fl)*uA*vi;
  c*=1.-.45*smoothstep(.45,.95,length((u-.5)*vec2(.9,1.)));gl_FragColor=vec4(max(c,0.)+(h2(gl_FragCoord.xy)-.5)/200.,1.);}`;
 // ————— El pelo de Medusa: cada serpiente tiene su propio cuerpo. La onda nace en la raíz y viaja hasta la cabeza,
 // como reptan de verdad; con el dedo encima, todas voltean a la luz —————
 const VS_H='attribute vec4 a,b;attribute vec2 d;varying vec4 h;varying vec3 e;varying vec2 n;void main(){h=vec4(a.zw,b.xy);e=vec3(b.zw,d.x);n=vec2(cos(d.y),sin(d.y));gl_Position=vec4(a.xy,0.,1.);}';
-const FS_H=`precision highp float;varying vec4 h;varying vec3 e;varying vec2 n;uniform float uT,uO;
+const FS_H=`precision highp float;varying vec4 h;varying vec3 e;varying vec2 n;uniform float uT,uO;uniform vec2 uI;
 float r1(float x){return fract(sin(x*127.1)*43758.5);}float rs(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(r1(i),r1(i+1.),f);}
 // h: x a lo ancho y k desde la punta (en radios), id, visibilidad; e: luz del dedo, largo recorrido, radio en px
 void main(){float x=h.x,k=h.y,id=h.z,A=h.w,px=1.3/e.z;if(A<.004)discard;
@@ -442,7 +433,7 @@ void main(){float x=h.x,k=h.y,id=h.z,A=h.w,px=1.3/e.z;if(A<.004)discard;
  float cu=smoothstep(px,-px,abs(x)-w)*step(0.,k),nx=clamp(x/max(w,.01),-1.,1.),nz=sqrt(1.-nx*nx);
  // escamas en rombo que siguen el cuerpo
  float g=asin(nx)*2.3,y=e.y*1.55;vec2 z=vec2(g+y,g-y)*.95,f=abs(fract(z)-.5);float es=smoothstep(.50,.30,max(f.x,f.y));es=mix(.45,1.,es);es=mix(es,1.,smoothstep(4.5,3.,k)*.6);
- vec2 N=n*sign(nx);float ar=max(0.,dot(N,normalize(vec2(-.35,-1.))))+.30*max(0.,dot(N,normalize(vec2(1.,-.2))));
+ vec2 N=n*sign(nx);float ar=max(0.,dot(N,normalize(vec2(uI.x*1.8,-.55-.5*uI.y))));
  float bo=smoothstep(.42,.98,abs(nx)),ve=.10+.90*smoothstep(.42,.80,rs(e.y*.13+id*7.3-uT*.16));
  vec3 c=vec3(.34,.56,.44)*(bo*ar*.25*ve+.004*nz*ve)*es;c+=vec3(.46,.72,.50)*e.x*(nz*.10+bo*ar*.42)*es;c+=vec3(.75,1.,.85)*pow(max(0.,1.-abs(nx+.30*sign(n.y+.01))*2.6),3.)*(.010*ve+.11*e.x)*es;
  // ceja y hocico: que la cabeza se lea
@@ -454,13 +445,13 @@ void main(){float x=h.x,k=h.y,id=h.z,A=h.w,px=1.3/e.z;if(A<.004)discard;
  // lengua: sale a ratos, bífida
  float l=fract(uT*(.05+.04*r1(id+5.))+r1(id)),sa=smoothstep(0.,.02,l)*smoothstep(.09,.07,l)*(.8+.2*sin(uT*34.)),t=-k/2.4;if(t>0.&&t<sa){float ho=max(0.,t-.50)*1.1;float li=smoothstep(.13+px,.03,abs(abs(x)-ho));o+=vec3(.30,.035,.045)*li*(.45+.6*e.x);al=max(al,li*.6);}
  gl_FragColor=vec4(o*A,al*A);}`;
-function Pelo(g){const P=g.createProgram(),base=g.getParameter(g.ARRAY_BUFFER_BINDING);for(const[t,s]of[[g.VERTEX_SHADER,VS_H],[g.FRAGMENT_SHADER,FS_H]]){const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));g.attachShader(P,o)}['a','b','d'].forEach((n,i)=>g.bindAttribLocation(P,i,n));g.linkProgram(P);const uT=g.getUniformLocation(P,'uT'),uO=g.getUniformLocation(P,'uO'),B=g.createBuffer();
+function Pelo(g){const P=g.createProgram(),base=g.getParameter(g.ARRAY_BUFFER_BINDING);for(const[t,s]of[[g.VERTEX_SHADER,VS_H],[g.FRAGMENT_SHADER,FS_H]]){const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));g.attachShader(P,o)}['a','b','d'].forEach((n,i)=>g.bindAttribLocation(P,i,n));g.linkProgram(P);const uT=g.getUniformLocation(P,'uT'),uO=g.getUniformLocation(P,'uO'),uI=g.getUniformLocation(P,'uI'),B=g.createBuffer();
  let q=7;const az=(a,b)=>{q=(q*16807)%2147483647;return a+(b-a)*q/2147483647},NS=26,SE=38,S=[],V=new Float32Array(NS*(SE+4)*2*10);
  // primero las de atrás, largas; al final las que le caen sobre la frente
  for(let i=0;i<NS;i++){const fr=i>=20,u=fr?(i-20)/5:((i*.618034)%1),a=fr?-2.62+u*2.10:-3.75+u*4.36,la=Math.cos(a)<0?-1:1,ar=Math.sin(a)<-.75;const l=Math.abs(Math.cos(a));S.push({i,a,fr,L:fr?az(.30,.40):az(.46,.58)+.16*l,r:fr?az(.0145,.0175):az(.0150,.0205),c:la*((fr?1.5:1.25)+(1-l)*.75+az(-.22,.30)),o:az(.62,1.0),A:az(.34,.56),n:az(.85,1.2),f:az(0,6.28),g:az(0,6.28),e:0})}
- return function(W,H,px,T,k,oj,vis,luz,lm,cx,cy){if(vis<.004)return;const ar=H/W,z=(1-.10*k)*(1+.008*Math.sin(T*1.1)),X=x=>(x-.5)*z+.5,Y=y=>((y/1.607-.10)*z+.10)*1.607+.05*(1-k)*ar;let n=0;const pon=(x,y,a,b,c,d,e,f,g_,h)=>{V[n++]=x*2-1;V[n++]=1-y/ar*2;V[n++]=a;V[n++]=b;V[n++]=c;V[n++]=d;V[n++]=e;V[n++]=f;V[n++]=g_;V[n++]=h};
+ return function(W,H,px,T,k,oj,vis,luz,lm,li){if(vis<.004)return;const ar=H/W,z=1-.10*k,X=x=>(x-.5)*z+.5,Y=y=>((y/1.607-.10)*z+.10)*1.607+.05*(1-k)*ar;let n=0;const pon=(x,y,a,b,c,d,e,f,g_,h)=>{V[n++]=x*2-1;V[n++]=1-y/ar*2;V[n++]=a;V[n++]=b;V[n++]=c;V[n++]=d;V[n++]=e;V[n++]=f;V[n++]=g_;V[n++]=h};
   const fue=Math.min(1,k/.86),lx=luz[0],ly=luz[1]*ar;
-  for(const s of S){let x=X(.502+cx+.135*Math.cos(s.a)*(s.fr?.72:1)),y=Y(.27*1.607+cy+.150*Math.sin(s.a)*(s.fr?.80:1));const L=s.L*(1-.34*fue),ds=L/SE,w=s.o*T+.9*Math.sin(s.o*.31*T+s.g),r=s.r*z,hw=r*2.3;let th=0,X0=0;
+  for(const s of S){let x=X(.502+.135*Math.cos(s.a)*(s.fr?.72:1)),y=Y(.27*1.607+.150*Math.sin(s.a)*(s.fr?.80:1));const L=s.L*(1-.34*fue),ds=L/SE,w=s.o*T+.9*Math.sin(s.o*.31*T+s.g),r=s.r*z,hw=r*2.3;let th=0,X0=0;
    for(let j=0;j<=SE;j++){const u=j/SE,f=u*u;
     // rumbo: sale del cráneo, se enrosca y encima lleva la onda que avanza hacia la cabeza
     let h=s.a+s.c*Math.pow(u,1.3)+.20*u*Math.sin(T*.27+s.g)+s.A*Math.min(1,u*2.6)*(1-.55*Math.max(0,(u-.80)/.20))*(Math.sin(6.283*s.n*u-w+s.f)+.16*Math.sin(6.283*s.n*1.9*u-w*1.37+s.g));
@@ -471,7 +462,7 @@ function Pelo(g){const P=g.createProgram(),base=g.getParameter(g.ARRAY_BUFFER_BI
    // un tramo más para la lengua y el cierre de la tira
    const ex=r*2.6,nx=-Math.sin(th),ny=Math.cos(th);x+=Math.cos(th)*ex;y+=Math.sin(th)*ex;const v=V[n-5];for(const m of[-1,1,1])pon(x+nx*hw*m,y+ny*hw*m,2.3*m,-2.6,s.i,v,0,(L+ex)/r,r*px,Math.atan2(ny,nx));
    s.e+=((lm[2]&&X0<.62?1:0)-s.e)*.03}
-  g.useProgram(P);g.uniform1f(uT,T);g.uniform1f(uO,oj);g.bindBuffer(g.ARRAY_BUFFER,B);g.bufferData(g.ARRAY_BUFFER,V.subarray(0,n),g.DYNAMIC_DRAW);[[4,0],[4,16],[2,32]].forEach(([c,o],i)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,c,g.FLOAT,false,40,o)});g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.drawArrays(g.TRIANGLE_STRIP,0,n/10);g.disable(g.BLEND);
+  g.useProgram(P);g.uniform1f(uT,T);g.uniform1f(uO,oj);g.uniform2f(uI,li[0],li[1]);g.bindBuffer(g.ARRAY_BUFFER,B);g.bufferData(g.ARRAY_BUFFER,V.subarray(0,n),g.DYNAMIC_DRAW);[[4,0],[4,16],[2,32]].forEach(([c,o],i)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,c,g.FLOAT,false,40,o)});g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.drawArrays(g.TRIANGLE_STRIP,0,n/10);g.disable(g.BLEND);
   g.disableVertexAttribArray(1);g.disableVertexAttribArray(2);g.bindBuffer(g.ARRAY_BUFFER,base);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0)}}
 // Sin foto tuya, sale un objeto según lo que compraste
 const OBJ=[[/bici/,'bici'],[/llanta|neum[aá]tic|\brin(es)?\b|michelin|pirelli/,'llanta'],[/disco duro|ssd|laptop|compu|\bmac|\bpc\b|lenovo|teclado|monitor|tablet|ipad/,'laptop'],[/disco|freno|\babs\b|balata|clutch/,'disco'],[/junta|motor|empaque|refacc|afinaci|coche|carro|auto\b|moto\b/,'juntas'],[/cr[eé]dito|pr[eé]stamo|deuda|tarjeta|hipoteca|banco/,'cadena'],[/iphone|celular|tel[eé]fono|samsung|xiaomi|galaxy|motorola/,'telefono']];
@@ -493,23 +484,15 @@ function lema(n){const w=corto(n).trim().split(/\s+/)[0].toLowerCase();if(/^(cr[
 const Sombra=(()=>{let C,cv,e=null,r=null,W=0,H=0,Q=1.5,k=0,vk=0,meta=0,T=20,ojos=1,par=0,corre=0,ant=0,vivo=0,lento=0,tw=1,th=1,cr=0,fo=0,qn=0,reloj=0,lista=false,tr=[],be=-1,ba=0,ca=[0,0,0,0],pase=0,b_=null,luz=[.5,.5,0],lm=[.5,.5,0];
  function crea(){if(C)return true;cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');cv.addEventListener('webglcontextlost',n=>{n.preventDefault();C=null;b_=null;be=-1});try{C=gl_(cv);C&&C.usa(FS_C)}catch(_){C=null}return!!C}
  const medio=()=>{if(!e||!C)return;W=innerWidth;H=e.clientHeight||innerHeight;const d=Math.min(Q,devicePixelRatio||1);cv.width=Math.round(W*d);cv.height=Math.round(H*d)};
- // ——— cuerpo vivo: cada articulación con su propio pulso ———
- const jb=new Float32Array(40),mb=new Float32Array(40);let hu=null,hn=-1;
- const suave=(a,b)=>.6*Math.sin(a)+.4*Math.sin(a*1.73+b);
- function vive(X,dt){if(hn!==cr){hn=cr;hu=(HUE[X.n]||[]).map((h,i)=>({h,f:i*2.4+1,x:0,y:0,r:0,a:0,b:0,c:0,X:0,Y:0,R:0,t:Math.random()*1.5,g:0}))}jb.fill(0);mb.fill(0);let n=0;const ar=H/W,po=(x,y,R,a,b,c,d)=>{if(n>9)return;jb.set([x,y,R,0],n*4);mb.set([a,b,c,d],n++*4)};
-  const dd=Math.min(dt,.033);for(const o of hu){const[t,x,y,R,F,v,hx,hy,hR]=o.h,q=T*v+o.f;
-   if(t==='c'){o.t-=dt;if(lm[2]){const ex=luz[0]-x,ey=luz[1]*ar-y*1.607,l=Math.hypot(ex,ey)+.12;o.X=ex/l*1.15;o.Y=ey/l*1.1;o.R=-ex/l*.5;o.t=.5+Math.random()}
-     else if(o.t<0){const z=Math.random()<.3;o.X=z?0:Math.random()*2-1;o.Y=z?0:Math.random()*1.7-.8;o.R=Math.random()*2-1;o.t=(1.1+Math.random()*2.6)/Math.sqrt(v)}
-     const k=15*v,w=5.6*Math.sqrt(v);o.a+=((o.X-o.x)*k-o.a*w)*dd;o.b+=((o.Y-o.y)*k-o.b*w)*dd;o.c+=((o.R-o.r)*k-o.c*w)*dd;o.x+=o.a*dd;o.y+=o.b*dd;o.r+=o.c*dd;
-     const e=F*R/.27,dx=e*(.021*o.x+.004*suave(q*1.1,o.f)),dy=e*(.014*o.y+.005*Math.sin(q*1.5));po(x,y,R,dx,dy,F*(.050*o.r+.012*suave(q*.8,2)),F*.010*Math.sin(q*1.5));if(hR)po(hx,hy,hR,dx*.62,dy*.62,0,F*.014*Math.sin(q*1.5));o.dx=dx;o.dy=dy}
-   else if(t==='m'){const g=Math.max(0,Math.sin(q*.43)*Math.sin(q*.29+1)-.35)*1.5;po(x,y,R,.002*Math.sin(q*.7),F*R*(.055*Math.sin(q*1.9)+.15*g+(g>.05?.02*Math.sin(T*23):0)),0,.03*F*Math.sin(q*1.9))}
-   else if(t==='r'){const b=Math.sin(q*1.5),i=b>0?Math.pow(b,.8):-Math.pow(-b,1.2);po(x,y,R,0,-.0075*F*i*R/.25,0,.026*F*i)}
-   else if(t==='p'){o.t-=dt;if(o.t<0){o.X=Math.random()<.45?0:Math.random()*2-1;o.Y=o.X?-Math.random():0;o.t=(o.X?.25+Math.random()*.7:1+Math.random()*3)/Math.max(.5,v)}const k=70*Math.min(1.3,v+.3);o.a+=((o.X-o.x)*k-o.a*11)*dd;o.b+=((o.Y-o.y)*k-o.b*11)*dd;o.x+=o.a*dd;o.y+=o.b*dd;po(x,y,R,F*R*(.12*o.x+.03*suave(q,1)),F*R*(.16*o.y+.03*Math.sin(q*1.3)),F*.10*o.x,0)}
-   else po(x,y,R,F*R*.045*suave(q*.9,1),F*R*.05*suave(q*.7+2,3),F*.10*suave(q*1.25,o.f),F*.012*Math.sin(q))}}
+ // ——— la luz la mueves tú: el teléfono inclinado la recorre de un lado a otro. Sin sensor, se pasea sola ———
+ const li=[0,.3],lv=[0,0],lt=[0,.3],vi_=[0,0],vt=[0,0];let sen=0,by=null,prox=0;
+ function alumbra(dt){const d=Math.min(dt,.033);if(performance.now()-sen>900){lt[0]=.92*Math.sin(T*.42);lt[1]=.25+.45*Math.sin(T*.27+1)}for(let i=0;i<2;i++){lv[i]+=((lt[i]-li[i])*30-lv[i]*8.5)*d;li[i]+=lv[i]*d}
+  // no se mueven de su sitio, pero te siguen con la mirada
+  prox-=dt;if(lm[2]){vt[0]=Math.max(-1,Math.min(1,(luz[0]-.5)*2.6));vt[1]=Math.max(-1,Math.min(1,(luz[1]-.25)*3));prox=1.2}else if(prox<0){const z=Math.random()<.5;vt[0]=z?0:Math.random()*1.6-.8;vt[1]=z?0:Math.random()-.5;prox=1.4+Math.random()*3}for(let i=0;i<2;i++)vi_[i]+=(vt[i]-vi_[i])*Math.min(1,dt*9)}
  // calor de cada par de ojos según qué tan cerca está el dedo
  function arde(X,dt){const ar=H/W;for(let i=0;i<4;i++){let m=0;const a=X&&X.f&&X.o[i*2],b=a&&X.o[i*2+1];if(a&&b&&lm[2]&&be===cr){const y=(a[1]+b[1])/2*1.607+.05*(1-Math.min(1,Math.max(0,k)))*ar,d=Math.hypot(luz[0]-(a[0]+b[0])/2,luz[1]*ar-y);m=Math.min(1,Math.max(0,(.34-d)/.16))}ca[i]+=(m-ca[i])*Math.min(1,dt*(m>ca[i]?4.5:1.1))}}
  function pinta(dt){if(!C||!W)return;const g=C.g,f=meta>=1;T+=dt;vk+=((meta-k)*(f?1.5:3)-vk*(f?2.3:3.2))*dt;k+=vk*dt;const pa=Math.sin(T*.9)*Math.sin(T*.37+1);par-=dt;ojos+=((f?0:pa>.86||par>0?.04:1)-ojos)*Math.min(1,dt*(f?1.6:13));for(let i=0;i<3;i++)luz[i]+=(lm[i]-luz[i])*Math.min(1,dt*(i<2?14:5));
-  const q=(W/H)/(tw/th),u=C.usa(FS_C),X=BES[cr];ba+=((X&&be!==cr?0:1)-ba)*Math.min(1,dt*(be===cr?2.2:9));arde(X,dt);if(pase>0&&lista){const p0=pase;pase-=dt;if(p0<2.1&&!lm[2]){const a=1-Math.max(0,pase)/2.1;rastro(.12+.76*a,.60-.10*Math.sin(a*3.14),.62)}}for(let i=tr.length;i--;){const o=tr[i];if(!(lm[2]&&i===tr.length-1))o[2]*=Math.exp(-dt*.85);if(o[2]<.012)tr.splice(i,1)}fo+=((lista?1:0)-fo)*Math.min(1,dt*5);qn+=(r.total-r.pagados-qn)*Math.min(1,dt*2.5);g.viewport(0,0,cv.width,cv.height);u('uR','uniform2f',cv.width,cv.height);u('uS','uniform2f',q<1?q:1,q<1?1:1/q);u('uL','uniform3f',...luz);u('uK','uniform1f',Math.max(0,k));u('uT','uniform1f',T);u('uO','uniform1f',ojos);tb.fill(0);tr.forEach((o,i)=>tb.set(o,i*3));u('uG[0]','uniform3fv',tb);const d_=meta>=1?0:cerca(r);br+=((k/.86)*.40+.05+d_-br)*Math.min(1,dt*3);u('uB','uniform1f',Math.max(.03,br));if(X){eb.fill(0);X.o.forEach((o,i)=>eb.set(o,i*4));u('uE[0]','uniform4fv',eb);u('uC','uniform3f',...X.c);nb.fill(0);(X.s||[]).forEach((o,i)=>nb.set(o,i*4));u('uN[0]','uniform4fv',nb);u('uY','uniform1f',X.k||0);vive(X,dt);u('uJ[0]','uniform4fv',jb);u('uM[0]','uniform4fv',mb);u('uX','uniform3f',...(X.b||[0,0]),X.b?1:0);u('uP','uniform4f',X.m,X.a,X.f,X.r);u('uA','uniform1f',ba);u('uH','uniform4f',...ca);u('b','uniform1i',1)}u('uF','uniform1f',fo);g.drawArrays(g.TRIANGLE_STRIP,0,4);if(X&&X.h&&C){try{C.pelo??=Pelo(g)}catch(_){C.pelo=()=>{}}const k_=Math.max(0,Math.min(1,k));C.pelo(W,H,cv.width,T,k_,ojos,ba*(1-Math.min(1,Math.max(0,(k-.88)/.12))),luz,lm,hu&&hu[0]?hu[0].dx||0:0,hu&&hu[0]?hu[0].dy||0:0)}}
+  const q=(W/H)/(tw/th),u=C.usa(FS_C),X=BES[cr];ba+=((X&&be!==cr?0:1)-ba)*Math.min(1,dt*(be===cr?2.2:9));arde(X,dt);if(pase>0&&lista){const p0=pase;pase-=dt;if(p0<2.1&&!lm[2]){const a=1-Math.max(0,pase)/2.1;rastro(.12+.76*a,.60-.10*Math.sin(a*3.14),.62)}}for(let i=tr.length;i--;){const o=tr[i];if(!(lm[2]&&i===tr.length-1))o[2]*=Math.exp(-dt*.85);if(o[2]<.012)tr.splice(i,1)}fo+=((lista?1:0)-fo)*Math.min(1,dt*5);qn+=(r.total-r.pagados-qn)*Math.min(1,dt*2.5);g.viewport(0,0,cv.width,cv.height);u('uR','uniform2f',cv.width,cv.height);u('uS','uniform2f',q<1?q:1,q<1?1:1/q);u('uL','uniform3f',...luz);u('uK','uniform1f',Math.max(0,k));u('uT','uniform1f',T);u('uO','uniform1f',ojos);tb.fill(0);tr.forEach((o,i)=>tb.set(o,i*3));u('uG[0]','uniform3fv',tb);const d_=meta>=1?0:cerca(r);br+=((k/.86)*.40+.05+d_-br)*Math.min(1,dt*3);u('uB','uniform1f',Math.max(.03,br));if(X){eb.fill(0);X.o.forEach((o,i)=>eb.set(o,i*4));u('uE[0]','uniform4fv',eb);u('uC','uniform3f',...X.c);nb.fill(0);(X.s||[]).forEach((o,i)=>nb.set(o,i*4));u('uN[0]','uniform4fv',nb);u('uY','uniform1f',X.k||0);alumbra(dt);u('uI','uniform3f',li[0],li[1],1);u('uV','uniform2f',vi_[0],vi_[1]);u('uQ','uniform3f',...X.q);u('uX','uniform3f',...(X.b||[0,0]),X.b?1:0);u('uP','uniform4f',X.m,X.a,X.f,X.r);u('uA','uniform1f',ba);u('uH','uniform4f',...ca);u('b','uniform1i',1)}u('uF','uniform1f',fo);g.drawArrays(g.TRIANGLE_STRIP,0,4);if(X&&X.h&&C){try{C.pelo??=Pelo(g)}catch(_){C.pelo=()=>{}}const k_=Math.max(0,Math.min(1,k));C.pelo(W,H,cv.width,T,k_,ojos,ba*(1-Math.min(1,Math.max(0,(k-.88)/.12))),luz,lm,li)}}
  const paso=t=>{if(!e||!C||document.hidden){corre=0;return}const d=t-ant;if(d>24&&d<200)lento++;else lento=Math.max(0,lento-.5);if(lento>25&&Q>1){Q-=.25;lento=0;medio()}pinta(Math.min(.04,Math.max(0,d/1e3)));ant=t;corre=!quieto||t<vivo?requestAnimationFrame(paso):0};
  const anda=(ms=600)=>{vivo=performance.now()+ms;if(!corre&&e){ant=performance.now();corre=requestAnimationFrame(paso)}};document.addEventListener('visibilitychange',()=>anda());addEventListener('resize',()=>{if(e){medio();anda()}});
  const tb=new Float32Array(42),eb=new Float32Array(32),nb=new Float32Array(96);let br=.05;
@@ -533,11 +516,13 @@ const Sombra=(()=>{let C,cv,e=null,r=null,W=0,H=0,Q=1.5,k=0,vk=0,meta=0,T=20,ojo
   // cierra los ojos, cambia de criatura y los abre
   const bc=e.querySelector('.cr');bc.onclick=()=>cambia(Azar.toma());e.onkeydown=n=>{if(n.key==='Escape')cierra_()};
   fi.onchange=async()=>{const a=fi.files[0],id=r.id;fi.value='';if(!a)return;bf.disabled=true;try{const n=await Fotos.sube(await Fotos.chica(a)),o=rows.find(x=>x.id===id),v=o&&o.foto;if(o&&save({...o,foto:n})){if(v)Fotos.borra(v);if(e&&r.id===id){r=rows.find(x=>x.id===id);await carga(r)}}}catch(_){toast('No se pudo guardar esa foto. Prueba con otra.')}if(e){bf.disabled=false;texto()}};
-  const mv=n=>{if(n.target.closest('button'))return;lm=[n.clientX/W,n.clientY/H,1];pase=0;rastro(lm[0],lm[1]);anda()};e.onpointerdown=n=>{luz[0]=n.clientX/W;luz[1]=n.clientY/H;mv(n)};e.onpointermove=n=>{if(lm[2])mv(n)};e.onpointerup=e.onpointercancel=()=>{lm[2]=0;anda()};
+  const mv=n=>{if(n.target.closest('button'))return;lm=[n.clientX/W,n.clientY/H,1];pase=0;rastro(lm[0],lm[1]);anda()};e.onpointerdown=n=>{luz[0]=n.clientX/W;luz[1]=n.clientY/H;mv(n)};e.onpointermove=n=>{if(lm[2])mv(n)};e.addEventListener('click',n=>{if(!n.target.closest('button')&&typeof Mov!=='undefined')Mov.despierta()});e.onpointerup=e.onpointercancel=()=>{lm[2]=0;anda()};
   if(hay_){medio();pinta(0)}ant=0;anda(1200);
   // Safari puede frenar los cuadros hasta que tocas la pantalla; este reloj no espera
   reloj=setInterval(()=>{const t=performance.now();if(e&&C&&!document.hidden&&t-ant>120&&(!quieto||t<vivo)){pinta(.04);ant=t}},50);if(nueva)son(f);carga(q);trae(cr)}
- return{abre,cambia,cierra:cierra_,prepara(q){if(e||!q)return;cr=Azar.ve();new Image().src=objeto(q.razon);if(BES[cr])new Image().src='bes/'+BES[cr].n+'.jpg';if(crea()){vacia();cv.width=cv.height=2;W=H=2;r=q;pinta(0)}},get abierta(){return!!e}}})();
+ return{abre,cambia,cierra:cierra_,
+  // gravedad en pantalla (x a la derecha, y hacia abajo): la luz se queda fija en el cuarto y lo que se mueve es el teléfono
+  inclina(x,y){const n=performance.now();if(by===null||n-sen>3000)by=y;by+=(y-by)*.006;sen=n;lt[0]=Math.max(-1,Math.min(1,-x/.34));lt[1]=Math.max(-.9,Math.min(1,.25+(by-y)/.26))},prepara(q){if(e||!q)return;cr=Azar.ve();new Image().src=objeto(q.razon);if(BES[cr])new Image().src='bes/'+BES[cr].n+'.jpg';if(crea()){vacia();cv.width=cv.height=2;W=H=2;r=q;pinta(0)}},get abierta(){return!!e}}})();
 let siempre=true;
 // Desde Hoy sale en cada pago a meses; marcando en la lista, solo al terminar
 function sale(id,i){const r=rows.find(x=>x.id===id);if(!r||!(r.total>1)||!fin_(r)&&!(siempre&&tab==='hoy'))return;setTimeout(()=>{const n=rows.find(x=>x.id===id);if(!n||!ya(n,i)||document.querySelector('dialog[open]')||Sombra.abierta)return;$('toast').hidden=true;Sombra.abre(n,true,()=>pagar(rows.find(x=>x.id===id)||n,i,false))},tab==='hoy'?620:380)}
@@ -683,16 +668,18 @@ addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classLi
 // el foco va a la hoja, no a su primer botón
 for(const d of document.querySelectorAll('dialog:not(#cant)')){d.tabIndex=-1;d.setAttribute('autofocus','')}
 // ————— El cel como tóper: el líquido sigue la gravedad —————
-const Mov=(()=>{const DM=window.DeviceMotionEvent,ios=!!(DM&&DM.requestPermission),hay=!!DM&&!quieto&&matchMedia('(pointer:coarse)').matches;let g=0,on=false;try{g=+localStorage.getItem('plink-mov')||0}catch(_){}
+const Mov=(()=>{const DM=window.DeviceMotionEvent,ios=!!(DM&&DM.requestPermission),hay=!!DM&&!quieto&&matchMedia('(pointer:coarse)').matches;let g=0,on=false,nunca=false,ya_=false;try{const v=localStorage.getItem('plink-mov');g=+v||0;nunca=v===null}catch(_){}
  const guarda=n=>{g=n;try{localStorage.setItem('plink-mov',n)}catch(_){}};
  // iOS entrega la gravedad con el signo al revés que los demás
- const oye=e=>{const a=e.accelerationIncludingGravity,l=e.acceleration;if(!a||a.x===null||document.hidden||tab!=='hoy')return;const s=ios?1/9.81:-1/9.81;Tira.gravedad(a.x*s,-a.y*s,l&&l.x!==null?Math.hypot(l.x||0,l.y||0)/9.81:0)};
+ const oye=e=>{const a=e.accelerationIncludingGravity,l=e.acceleration;if(!a||a.x===null||document.hidden)return;const s=ios?1/9.81:-1/9.81;if(Sombra.abierta)return Sombra.inclina(a.x*s,-a.y*s);if(tab!=='hoy')return;Tira.gravedad(a.x*s,-a.y*s,l&&l.x!==null?Math.hypot(l.x||0,l.y||0)/9.81:0)};
  const pon=()=>{if(!on){on=true;addEventListener('devicemotion',oye)}},quita=()=>{on=false;removeEventListener('devicemotion',oye);Tira.quieta()};
  async function pide(){if(!ios){pon();return true}const t=performance.now();let r='denied';try{r=await DM.requestPermission()}catch(_){return false}if(r!=='granted')return false;pon();
   // si iOS ya no preguntó, la próxima vez basta cualquier toque; si preguntó, solo al tocar el líquido
   guarda(performance.now()-t<250?2:1);return true}
  if(hay&&g){if(!ios)pon();else{const f=e=>{if(on||!g)return removeEventListener('click',f,true);const en=tab==='hoy'&&Tira.ok&&e.clientY>Tira.en(e.clientX/innerWidth)&&!e.target.closest('button,dialog,#sombra');if(g===2||en){removeEventListener('click',f,true);pide()}};addEventListener('click',f,true)}}
- return{hay,get si(){return g>0},async cambia(){if(g){guarda(0);quita()}else if(await pide()){if(!g)guarda(1);Tira.golpe(.5,-1.2)}else toast('iOS no dio permiso de movimiento. Cierra Plink por completo, ábrela y vuelve a intentarlo.');ajustes()}}})();
+ return{hay,
+  // la primera vez que tocas la sombra, pide el sensor (si no lo apagaste tú en Ajustes)
+  async despierta(){if(!hay||on||ya_||!(g||nunca))return;ya_=true;if(await pide()){nunca=false;if(!g)guarda(1)}},get si(){return g>0},async cambia(){if(g){guarda(0);quita()}else if(await pide()){if(!g)guarda(1);Tira.golpe(.5,-1.2)}else toast('iOS no dio permiso de movimiento. Cierra Plink por completo, ábrela y vuelve a intentarlo.');ajustes()}}})();
 // ————— Ajustes: acabado, sonido, lo que ya es tuyo y respaldo —————
 const guardaAj=()=>{db&&run('ajustes',()=>db.doc('cuenta/ajustes').set({acabado:aca,sonido,siempre,vida,tinte,v:3}));guardaCache()};
 const take5=s=>{const d=s.exists&&s.data();if(!d)return;if(d.v===3){if(ACA[d.acabado])aca=d.acabado;sonido=d.sonido!==false;siempre=d.siempre!==false;vida=d.vida!==false;if(d.tinte>=0&&d.tinte<=1)tinte=d.tinte}else if(d.lugar==='mercurio')aca='mercurio';draw()};
