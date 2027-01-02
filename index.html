@@ -976,12 +976,12 @@ addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classLi
 // el foco va a la hoja, no a su primer botón
 for(const d of document.querySelectorAll('dialog:not(#cant)')){d.tabIndex=-1;d.setAttribute('autofocus','')}
 // ————— El cel como tóper: el líquido sigue la gravedad —————
-const Mov=(()=>{const DM=window.DeviceMotionEvent,ios=!!(DM&&DM.requestPermission),hay=!!DM&&matchMedia('(pointer:coarse)').matches;let g=0,on=false,nunca=false,ya_=false,llega=0,niega=false;try{const v=localStorage.getItem('plink-mov');g=+v||0;nunca=v===null}catch(_){}
+const Mov=(()=>{const DM=window.DeviceMotionEvent,pregunta=!!(DM&&DM.requestPermission),ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,hay=!!DM&&matchMedia('(pointer:coarse)').matches;let g=0,on=false,nunca=false,ya_=false,llega=0,niega=false;try{const v=localStorage.getItem('plink-mov');g=+v||0;nunca=v===null}catch(_){}
  const guarda=n=>{g=n;try{localStorage.setItem('plink-mov',n)}catch(_){}};
- // iOS entrega la gravedad con el signo al revés que los demás
+ // iOS entrega la gravedad con el signo al revés que los demás. Se mira el sistema, no si pide permiso: Chrome en Android ya también lo pide
  const oye=e=>{const a=e.accelerationIncludingGravity;if(!a||a.x===null)return;llega++;if(document.hidden)return;const s=ios?1/9.81:-1/9.81;if(Sombra.abierta)return Sombra.inclina(a.x*s,-a.y*s);if(tab!=='hoy')return;Tira.fuerza(a.x*s,-a.y*s,-(a.z||0)*s)};
- const pon=()=>{if(on)return;on=true;llega=0;addEventListener('devicemotion',oye);av();setTimeout(()=>{if(on&&!llega)toast('iOS dio el permiso, pero el sensor no está mandando datos.')},2500)},quita=()=>{on=false;removeEventListener('devicemotion',oye);Tira.quieta()};
- async function pide(){if(!ios){pon();return true}let r='denied';try{r=await DM.requestPermission()}catch(_){r='gesto'}if(r==='granted'){niega=false;pon();guarda(1);return true}niega=r==='denied';av();return false}
+ const pon=()=>{if(on)return;on=true;llega=0;addEventListener('devicemotion',oye);av();setTimeout(()=>{if(on&&!llega)toast('El sensor de movimiento no está mandando datos.')},2500)},quita=()=>{on=false;removeEventListener('devicemotion',oye);Tira.quieta()};
+ async function pide(){if(!pregunta){pon();return true}let r='denied';try{r=await DM.requestPermission()}catch(_){r='gesto'}if(r==='granted'){niega=false;pon();guarda(1);return true}niega=r==='denied';av();return false}
  const av=()=>{const b=$('sen');b.hidden=!hay||on||niega||!(g||nunca)||quieto};
  const avisa=()=>toast(niega?'El movimiento quedó bloqueado. Cierra Plink por completo, ábrela y dale Permitir.':'No se pudo activar. Toca otra vez.');
  const activa=async()=>{if(await pide()){nunca=false;Tira.golpe(.5,-1.4)}else avisa()};
@@ -1038,4 +1038,4 @@ hot?.snapshot?.(()=>({cur,tab,open:D.find(i=>$(i).open)||'',editing,cobId,modoC,
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 
 }
-</script><script>{const s=navigator.serviceWorker,t=performance.now();document.getElementById("ver").textContent="Plink, versión 46";if(s){const c=s.controller;s.addEventListener("controllerchange",()=>{if(c&&performance.now()-t<15000&&!document.querySelector("dialog[open],#sombra"))location.reload()});s.register("sw.js",{updateViaCache:"none"})}}</script></body></html>
+</script><script>{const s=navigator.serviceWorker,t=performance.now();document.getElementById("ver").textContent="Plink, versión 47";if(s){const c=s.controller;s.addEventListener("controllerchange",()=>{if(c&&performance.now()-t<15000&&!document.querySelector("dialog[open],#sombra"))location.reload()});s.register("sw.js",{updateViaCache:"none"})}}</script></body></html>
